@@ -28,6 +28,8 @@ subprojects {
     dependencyManagement {
         imports {
             mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+            // Spring Cloud 릴리즈 트레인. Boot 4.1.0 호환은 2025.1.2(Oakwood)부터.
+            mavenBom "org.springframework.cloud:spring-cloud-dependencies:2025.1.2"
         }
     }
 

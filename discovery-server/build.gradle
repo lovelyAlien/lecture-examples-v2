@@ -1,0 +1,7 @@
+plugins {
+    id 'org.springframework.boot'   // 버전은 루트에 등록되어 있다
+}
+
+dependencies {
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-server'
+}
