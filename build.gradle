@@ -45,3 +45,13 @@ subprojects {
         useJUnitPlatform()
     }
 }
+
+// ── [k8s 전환] Boot 플러그인이 적용된 모듈(=실행 가능한 서비스)의
+//    부트 jar 파일명을 app.jar 로 통일한다. Dockerfile 공용화를 위해.
+subprojects {
+    plugins.withId('org.springframework.boot') {
+        tasks.named('bootJar') {
+            archiveFileName = 'app.jar'
+        }
+    }
+}

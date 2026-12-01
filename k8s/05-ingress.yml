@@ -1,0 +1,56 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: msa-ingress
+  annotations:
+    # /users/{숫자}/cart 같은 중간 와일드카드 경로를 위해 정규식 매칭을 켠다.
+    # (nginx 는 경로 문자열이 "긴" 규칙부터 검사 → cart 규칙이 /users 보다 먼저 매칭됨)
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          # ── 구 gateway 라우트 이관 ──────────────────────
+          - path: /users/[0-9]+/cart          # 구: Path=/users/*/cart/**
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: cart-service
+                port: { number: 80 }
+          - path: /orders                      # 구: Path=/orders/**
+            pathType: Prefix
+            backend:
+              service:
+                name: order-service
+                port: { number: 80 }
+          - path: /products
+            pathType: Prefix
+            backend:
+              service:
+                name: product-service
+                port: { number: 80 }
+          - path: /payments
+            pathType: Prefix
+            backend:
+              service:
+                name: payment-service
+                port: { number: 80 }
+          - path: /sellers
+            pathType: Prefix
+            backend:
+              service:
+                name: seller-service
+                port: { number: 80 }
+          - path: /settlements
+            pathType: Prefix
+            backend:
+              service:
+                name: settlement-service
+                port: { number: 80 }
+          - path: /users
+            pathType: Prefix
+            backend:
+              service:
+                name: user-service
+                port: { number: 80 }

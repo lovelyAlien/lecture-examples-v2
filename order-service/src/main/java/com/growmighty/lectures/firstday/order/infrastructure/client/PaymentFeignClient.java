@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "payment-service")
+@FeignClient(name = "payment-service", url = "${order.client.payment-base-url:http://payment-service}")
 public interface PaymentFeignClient {
 
     @PostMapping("/payments")

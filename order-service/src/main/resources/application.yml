@@ -1,8 +1,40 @@
-# 로컬에는 "금고 열쇠"만 남긴다 — 나머지 설정은 config-server 가 배달한다.
 spring:
   application:
-    name: order-service          # config-server 에서 내 설정 파일(order-service.yml)을 찾는 열쇠
-  config:
-    # 부팅할 때 config-server 에서 설정을 "수입"해 온다.
-    # optional: 은 config-server 가 꺼져 있어도 일단 뜨게 하는 보험.
-    import: optional:configserver:http://localhost:8888
+    name: order-service
+  datasource:
+    url: jdbc:h2:mem:orderdb;DB_CLOSE_DELAY=-1
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 5
+
+# 쿠버네티스에선 Service 의 DNS 이름이 곧 주소다.
+# 이 값은 ConfigMap 이 환경변수(ORDER_CLIENT_..._BASE_URL)로 덮어쓸 수 있다.
+order:
+  client:
+    product-base-url: http://product-service
+    payment-base-url: http://payment-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true

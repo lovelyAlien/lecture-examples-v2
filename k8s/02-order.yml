@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+spec:
+  replicas: 1                          # 노트북 사양을 고려해 1개로 시작 (Step 6에서 늘려본다)
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service             # ★ 라벨 — Service 가 이걸 보고 찾아온다
+    spec:
+      containers:
+        - name: order-service
+          image: msa/order-service:1.0
+          imagePullPolicy: Never       # ★ 레지스트리에서 당기지 말 것 — minikube 도커 안에 이미 구워둠다!
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: order-config     # ConfigMap → 환경변수 주입 (구 config-server 역할)
+          resources:
+            requests:                  # "최소 이만큼은 보장해줘" — 스케줄링 기준
+              memory: "256Mi"
+              cpu: "200m"
+            limits:                    # "이 이상 쓰면 제한" — 폭주 방지
+              memory: "512Mi"
+          readinessProbe:              # 준비된 파드에만 트래픽 (개념 문서 포인트 2)
+            httpGet:
+              path: /actuator/health   # 우리가 이미 갖고 있던 Actuator 재활용!
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            failureThreshold: 24       # 최대 2분까지 기동을 기다려준다
+          livenessProbe:               # 살아는 있나? 응답 없으면 컨테이너 재시작
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service                  # ★ 이 이름이 클러스터 DNS 주소 = 구 Eureka 논리 이름
+spec:
+  selector:
+    app: order-service                 # 위 Deployment 가 찍어낸 파드들의 라벨
+  ports:
+    - port: 80                         # http://order-service 로 호출하면
+      targetPort: 8080                 # 파드의 8080 으로 전달

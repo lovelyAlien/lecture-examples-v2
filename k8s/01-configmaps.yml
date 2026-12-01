@@ -1,0 +1,24 @@
+# 개념 문서 3-4 ⑤: 설정을 이미지 밖에 두고 환경변수로 주입한다.
+# 키 이름 규칙: ORDER_CLIENT_PRODUCT_BASE_URL → order.client.product-base-url (스프링이 자동 매핑)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-config
+data:
+  ORDER_CLIENT_PRODUCT_BASE_URL: "http://product-service"
+  ORDER_CLIENT_PAYMENT_BASE_URL: "http://payment-service"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: product-config
+data:
+  # yml 의 기본 배너("여름 세일 20%")를 덮어쓴다 — 이미지 재빌드 없이!
+  PRODUCT_BANNER_MESSAGE: "타임세일 시작 — 오늘만 반값!"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cart-config
+data:
+  CART_CLIENT_PRODUCT_BASE_URL: "http://product-service"

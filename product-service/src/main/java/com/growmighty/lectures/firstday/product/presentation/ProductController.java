@@ -8,12 +8,10 @@ import com.growmighty.lectures.firstday.product.presentation.dto.ProductResponse
 import com.growmighty.lectures.firstday.product.presentation.dto.RegisterProductRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-@RefreshScope
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/products")
